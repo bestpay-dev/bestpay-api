@@ -17,6 +17,39 @@ curl localhost:8080/actuator/health
 
 - 포트를 바꾸려면 `MYSQL_PORT=3308` 을 두 명령 모두에 환경변수로 지정
 - DB 초기화: `docker compose -f docker-compose.local.yml down -v`
+- 카카오 로그인을 실제로 테스트하려면 `KAKAO_CLIENT_ID`(REST API 키) 환경변수 필요 (IntelliJ: Run Configuration → Environment variables)
+
+## 인증 (카카오 로그인 + JWT)
+
+```
+프론트 ──① 카카오 인가 화면 이동 (https://kauth.kakao.com/oauth/authorize?client_id=...&redirect_uri=...&response_type=code)
+      ←② redirect_uri 로 ?code=... 전달
+      ──③ POST /api/v1/auth/kakao { code, redirectUri } ──▶ 서버가 카카오에서 토큰·회원정보 조회 → 가입/로그인
+      ←④ { accessToken(30분), refreshToken(14일), newUser, phoneVerified }
+```
+
+| API | 설명 |
+|---|---|
+| `POST /api/v1/auth/kakao` | `{code, redirectUri}` → 토큰 발급. 첫 로그인이면 자동 가입 (`newUser: true`) |
+| `POST /api/v1/auth/refresh` | `{refreshToken}` → 새 토큰 쌍. 기존 리프레시 토큰은 폐기(rotation) |
+| `POST /api/v1/auth/logout` | `{refreshToken}` → 폐기 |
+| `GET /api/v1/me` | 내 정보 (`Authorization: Bearer {accessToken}`) |
+
+- 401 응답의 `error.code`가 **`TOKEN_EXPIRED`** 면 `/auth/refresh` 후 재요청, 그 외 401은 다시 로그인.
+- 이미 폐기된 리프레시 토큰이 다시 오면 탈취로 보고 그 회원의 토큰을 **모두** 폐기한다.
+- `redirectUri`는 `bestpay.kakao.allowed-redirect-uris`에 있는 값만 허용 (카카오 콘솔 등록값과 동일해야 함).
+- 컨트롤러에서 로그인 사용자: `@AuthenticationPrincipal AuthUser authUser` → `authUser.userId()`
+- 로그인 없이 허용: `/api/v1/auth/**`, GET `/api/v1/{categories,products,pickup-slots,store}/**`, `/webhooks/**`, `/actuator/health`
+- `/api/v1/admin/**` 는 ADMIN, SUPER_ADMIN 만
+
+### 운영 환경변수
+
+| 이름 | 설명 |
+|---|---|
+| `JWT_SECRET` | `openssl rand -base64 48` 로 생성. **로컬 키 재사용 금지** |
+| `KAKAO_CLIENT_ID` / `KAKAO_CLIENT_SECRET` | 카카오 REST API 키 / Client Secret(사용 시) |
+| `KAKAO_REDIRECT_URIS` | 허용 redirect URI (콤마 구분) |
+| `CORS_ALLOWED_ORIGINS` | 프론트 도메인 (콤마 구분) |
 
 ## 테스트
 
@@ -24,19 +57,28 @@ curl localhost:8080/actuator/health
 ./gradlew test
 ```
 
+통합 테스트는 Testcontainers로 MySQL을 띄우므로 **Docker가 켜져 있어야** 한다.
+
 ## 구조
 
 ```
 src/main/java/com/bestpay
 ├── BestPayApplication.java
+├── auth/                          # 카카오 로그인, 토큰 발급/재발급/로그아웃
+│   ├── kakao/KakaoOAuthClient     # 카카오 API 호출
+│   └── service/TokenService       # 리프레시 토큰 rotation
+├── user/                          # 회원, GET /me
 └── global
     ├── common/BaseTimeEntity      # created_at, updated_at 자동 기록
-    ├── config/JpaConfig           # JPA Auditing
+    ├── config/                    # JPA Auditing, Clock, SecurityConfig
+    ├── security/                  # JwtProvider, JwtAuthenticationFilter, AuthUser
     ├── response/ApiResponse       # { success, data, error }
     └── error/                     # ErrorCode, BusinessException, GlobalExceptionHandler
 src/main/resources
 ├── application.yml / -local.yml / -prod.yml
-└── db/migration/V1__init.sql     # 초기 스키마 + 샘플 매장 데이터
+└── db/migration/
+    ├── V1__init.sql               # 초기 스키마 + 샘플 매장 데이터
+    └── V2__refresh_tokens.sql
 ```
 
 ## 규칙

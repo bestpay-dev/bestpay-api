@@ -12,3 +12,15 @@ spring:
 logging:
   level:
     org.hibernate.SQL: debug
+
+bestpay:
+  jwt:
+    # 로컬 전용 키. 운영은 반드시 JWT_SECRET 환경변수(openssl rand -base64 48)로 별도 지정
+    secret: 92qKTmf2IEg+Y5js7RuB6VZqXW3Kb8fWs7I1aRbAXatKiIOx62R54JaS1OkLyg3q
+  kakao:
+    # KAKAO_CLIENT_ID 환경변수에 카카오 REST API 키를 넣는다 (IntelliJ Run Configuration > Environment variables)
+    allowed-redirect-uris:
+      - http://localhost:3000/auth/kakao/callback
+  cors:
+    allowed-origins:
+      - http://localhost:3000
