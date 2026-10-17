@@ -1,0 +1,12 @@
+# 운영 접속 정보는 SSM Parameter Store → 환경변수로 주입
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+
+logging:
+  level:
+    root: info

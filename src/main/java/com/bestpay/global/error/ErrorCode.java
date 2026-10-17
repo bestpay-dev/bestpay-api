@@ -1,0 +1,42 @@
+package com.bestpay.global.error;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+
+/**
+ * 에러 코드 목록. 프론트는 code 값으로 분기하고, message는 그대로 사용자에게 보여줄 수 있다.
+ */
+@Getter
+@RequiredArgsConstructor
+public enum ErrorCode {
+
+    // 공통
+    INVALID_INPUT(HttpStatus.BAD_REQUEST, "입력값이 올바르지 않습니다."),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "권한이 없습니다."),
+    RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 리소스를 찾을 수 없습니다."),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청 방식입니다."),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."),
+
+    // 회원
+    USER_NOT_FOUND(HttpStatus.NOT_FOUND, "회원 정보를 찾을 수 없습니다."),
+
+    // 상품 / 재고
+    PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "상품을 찾을 수 없습니다."),
+    OUT_OF_STOCK(HttpStatus.CONFLICT, "재고가 부족합니다."),
+
+    // 주문 / 픽업
+    ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."),
+    INVALID_ORDER_STATUS(HttpStatus.CONFLICT, "현재 주문 상태에서는 처리할 수 없습니다."),
+    ORDER_ALREADY_ACCEPTED(HttpStatus.CONFLICT, "이미 수락된 주문입니다."),
+    PICKUP_SLOT_FULL(HttpStatus.CONFLICT, "선택한 픽업 시간이 마감되었습니다."),
+    ORDERING_PAUSED(HttpStatus.SERVICE_UNAVAILABLE, "지금은 주문을 받지 않고 있습니다."),
+
+    // 결제
+    PAYMENT_AMOUNT_MISMATCH(HttpStatus.BAD_REQUEST, "결제 금액이 주문 금액과 다릅니다."),
+    PAYMENT_FAILED(HttpStatus.BAD_GATEWAY, "결제 처리에 실패했습니다.");
+
+    private final HttpStatus status;
+    private final String message;
+}
