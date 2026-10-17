@@ -1,5 +1,7 @@
 # bestpay-api
 
+[![CI](https://github.com/bestpay-dev/bestpay-api/actions/workflows/ci.yml/badge.svg)](https://github.com/bestpay-dev/bestpay-api/actions/workflows/ci.yml)
+
 BestPay 백엔드 (Spring Boot 4.1 · Java 21 · MySQL 8.4 · Flyway). 설계는 [bestpay-docs/DESIGN.md](https://github.com/bestpay-dev/bestpay-docs/blob/main/DESIGN.md) 참고.
 
 ## 로컬 실행
@@ -58,6 +60,8 @@ curl localhost:8080/actuator/health
 ```
 
 통합 테스트는 Testcontainers로 MySQL을 띄우므로 **Docker가 켜져 있어야** 한다.
+
+PR과 main push마다 GitHub Actions(`.github/workflows/ci.yml`)가 `./gradlew build`를 실행한다. 실패하면 Actions 실행 화면의 `test-report` 아티팩트에서 HTML 리포트를 받을 수 있다.
 
 ## 구조
 
