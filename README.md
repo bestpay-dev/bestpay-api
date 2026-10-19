@@ -82,6 +82,24 @@ curl localhost:8080/actuator/health
 - 토큰 만료(30분) 시 `TOKEN_EXPIRED`가 나오면 1~3을 다시 하거나 `POST /api/v1/auth/refresh`를 쓴다.
 - 새 컨트롤러를 만들면 `@Tag`(그룹)와 메서드마다 `@Operation(summary = "...")`를 붙인다. 로그인 없이 쓰는 API는 클래스에 `@SecurityRequirements`를 붙인다.
 
+## 관리자 카테고리·상품·재고 API
+
+모두 `ADMIN`/`SUPER_ADMIN` 토큰 필요. Swagger에서 개발용 로그인(`{"role":"ADMIN"}`) 토큰으로 시험한다.
+
+| API | 설명 |
+|---|---|
+| `GET/POST /admin/categories`, `PUT/DELETE /admin/categories/{id}` | 카테고리 (2단계). 삭제는 비어 있을 때만, 그 외엔 `visible=false`로 숨김 |
+| `GET /admin/products`, `GET /admin/products/{id}` | 숨김·단종 포함 목록(status·categoryId·q 필터)과 상세(정확한 재고 수량) |
+| `POST /admin/products`, `PUT /admin/products/{id}` | 등록·수정(전체 교체). 옵션 `id` 있으면 수정, 없으면 추가, 빠지면 삭제 |
+| `PATCH /admin/products/{id}/status` | 숨김·판매·단종 전환 |
+| `DELETE /admin/products/{id}` | 삭제. 장바구니·주문에 쓰인 적 있으면 409 → 숨김 처리 |
+| `GET /admin/products/barcode/{code}` | 바코드 스캔 → 맞은 옵션과 상품 |
+| `PATCH /admin/inventories/{optionId}` | 수량·품절·소량 기준. `version`을 보내면 오래된 화면의 덮어쓰기를 409로 막음 |
+
+- 옵션 없는 상품도 이름이 "기본"인 옵션 하나를 보낸다. 옵션의 `quantity`는 **새 옵션의 처음 재고**이고, 기존 옵션 재고는 `PATCH /admin/inventories`로만 바꾼다.
+- 이미지는 S3 키 목록(`imageKeys`)으로 연결한다 (업로드는 #8). 수정 때 생략하면 유지, `[]`이면 모두 삭제.
+- 409 코드: `DUPLICATE_CATEGORY`, `CATEGORY_NOT_EMPTY`, `DUPLICATE_BARCODE`, `PRODUCT_IN_USE`, `OPTION_IN_USE`, `CONCURRENT_MODIFICATION`
+
 ## 테스트
 
 ```bash

@@ -17,6 +17,7 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -88,6 +89,31 @@ public class Product extends BaseTimeEntity {
 
     public void addImage(String s3Key) {
         images.add(new ProductImage(this, s3Key, images.size()));
+    }
+
+    public void update(Category category, String name, String brand, String description, int basePrice,
+                       boolean featured, ProductStatus status) {
+        this.category = category;
+        this.name = name;
+        this.brand = brand;
+        this.description = description;
+        this.basePrice = basePrice;
+        this.featured = featured;
+        this.status = status;
+    }
+
+    public Optional<ProductOption> findOption(Long optionId) {
+        return options.stream().filter(o -> o.getId().equals(optionId)).findFirst();
+    }
+
+    public void removeOption(ProductOption option) {
+        options.remove(option);
+    }
+
+    /** 이미지를 주어진 순서(키 목록)로 통째로 바꾼다. */
+    public void replaceImages(List<String> s3Keys) {
+        images.clear();
+        s3Keys.forEach(this::addImage);
     }
 
     public boolean isOnSale() {

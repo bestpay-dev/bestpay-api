@@ -48,6 +48,12 @@ public class ProductOption extends BaseTimeEntity {
         this.extraPrice = extraPrice;
     }
 
+    public void update(String optionName, String barcode, int extraPrice) {
+        this.optionName = optionName;
+        this.barcode = barcode;
+        this.extraPrice = extraPrice;
+    }
+
     /** 기본가 + 옵션 추가금 */
     public int price() {
         return product.getBasePrice() + extraPrice;

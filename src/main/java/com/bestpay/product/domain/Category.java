@@ -67,4 +67,10 @@ public class Category extends BaseTimeEntity {
     public void hide() {
         this.visible = false;
     }
+
+    public void update(String name, int sortOrder, boolean visible) {
+        this.name = name;
+        this.sortOrder = sortOrder;
+        this.visible = visible;
+    }
 }

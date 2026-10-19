@@ -10,4 +10,6 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     @EntityGraph(attributePaths = "category")
     Optional<Product> findWithCategoryByIdAndStoreId(Long id, Long storeId);
+
+    boolean existsByCategoryId(Long categoryId);
 }

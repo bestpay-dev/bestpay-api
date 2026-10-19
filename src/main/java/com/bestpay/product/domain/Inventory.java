@@ -50,9 +50,26 @@ public class Inventory extends BaseTimeEntity {
     private Long version;
 
     public Inventory(ProductOption option, int quantity) {
+        this(option, quantity, DEFAULT_LOW_STOCK_THRESHOLD);
+    }
+
+    public Inventory(ProductOption option, int quantity, int lowStockThreshold) {
         this.option = option;
         this.quantity = quantity;
-        this.lowStockThreshold = DEFAULT_LOW_STOCK_THRESHOLD;
+        this.lowStockThreshold = lowStockThreshold;
+    }
+
+    /** 값이 null인 항목은 바꾸지 않는다. */
+    public void update(Integer quantity, Boolean soldOut, Integer lowStockThreshold) {
+        if (quantity != null) {
+            this.quantity = quantity;
+        }
+        if (soldOut != null) {
+            this.soldOut = soldOut;
+        }
+        if (lowStockThreshold != null) {
+            this.lowStockThreshold = lowStockThreshold;
+        }
     }
 
     public StockStatus stockStatus() {

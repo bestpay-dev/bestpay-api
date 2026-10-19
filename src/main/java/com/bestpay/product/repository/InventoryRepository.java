@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface InventoryRepository extends JpaRepository<Inventory, Long> {
 
     List<Inventory> findAllByOptionIdIn(Collection<Long> optionIds);
+
+    void deleteAllByOptionIdIn(Collection<Long> optionIds);
 }

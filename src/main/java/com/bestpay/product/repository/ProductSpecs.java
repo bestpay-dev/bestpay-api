@@ -32,6 +32,15 @@ public final class ProductSpecs {
         };
     }
 
+    /** 관리자용: 상태·카테고리 숨김과 상관없이 매장의 모든 상품 */
+    public static Specification<Product> inStore(Long storeId) {
+        return (root, query, cb) -> cb.equal(root.get("storeId"), storeId);
+    }
+
+    public static Specification<Product> withStatus(ProductStatus status) {
+        return (root, query, cb) -> cb.equal(root.get("status"), status);
+    }
+
     public static Specification<Product> inCategories(Collection<Long> categoryIds) {
         return (root, query, cb) -> root.get("category").get("id").in(categoryIds);
     }

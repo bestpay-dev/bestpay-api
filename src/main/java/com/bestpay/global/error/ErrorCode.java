@@ -32,7 +32,15 @@ public enum ErrorCode {
 
     // 상품 / 재고
     CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "카테고리를 찾을 수 없습니다."),
+    DUPLICATE_CATEGORY(HttpStatus.CONFLICT, "같은 위치에 같은 이름의 카테고리가 이미 있습니다."),
+    INVALID_CATEGORY_PARENT(HttpStatus.BAD_REQUEST, "카테고리는 2단계까지만 만들 수 있습니다."),
+    CATEGORY_NOT_EMPTY(HttpStatus.CONFLICT, "하위 카테고리나 상품이 있는 카테고리는 삭제할 수 없습니다. 숨김 처리해 주세요."),
     PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "상품을 찾을 수 없습니다."),
+    PRODUCT_IN_USE(HttpStatus.CONFLICT, "주문이나 장바구니에 담긴 적 있는 상품은 삭제할 수 없습니다. 숨김 처리해 주세요."),
+    OPTION_NOT_FOUND(HttpStatus.NOT_FOUND, "옵션을 찾을 수 없습니다."),
+    OPTION_IN_USE(HttpStatus.CONFLICT, "주문이나 장바구니에 담긴 적 있는 옵션은 삭제할 수 없습니다."),
+    DUPLICATE_BARCODE(HttpStatus.CONFLICT, "이미 등록된 바코드입니다."),
+    CONCURRENT_MODIFICATION(HttpStatus.CONFLICT, "다른 곳에서 먼저 수정되었습니다. 새로고침한 뒤 다시 시도해 주세요."),
     OUT_OF_STOCK(HttpStatus.CONFLICT, "재고가 부족합니다."),
 
     // 주문 / 픽업
