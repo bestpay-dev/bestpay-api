@@ -44,6 +44,19 @@ curl localhost:8080/actuator/health
 - 로그인 없이 허용: `/api/v1/auth/**`, GET `/api/v1/{categories,products,pickup-slots,store}/**`, `/webhooks/**`, `/actuator/health`
 - `/api/v1/admin/**` 는 ADMIN, SUPER_ADMIN 만
 
+## 상품 조회 (로그인 불필요)
+
+| API | 설명 |
+|---|---|
+| `GET /api/v1/categories` | 보이는 카테고리 트리 (2단계) |
+| `GET /api/v1/products` | 목록·검색. `categoryId`(상위면 하위 포함), `q`, `featured`, `sort`(`NEW`·`PRICE_ASC`·`PRICE_DESC`·`NAME`), `page`(0부터), `size`(≤100) |
+| `GET /api/v1/products/{id}` | 상세: 옵션별 가격·재고 상태, 이미지 |
+
+- 재고는 수량 대신 `AVAILABLE`·`LOW`(기준 이하)·`SOLD_OUT`만 보여준다. 상품 상태는 옵션 중 가장 좋은 상태.
+- 검색: 2글자 이상은 MySQL FULLTEXT(ngram) 구문 검색, 1글자는 부분 일치.
+- 판매 중(`ON_SALE`)이고 자신·상위 카테고리가 모두 보이는 상품만 노출.
+- 로컬 프로필은 샘플 상품(`db/seed-local/R__local_seed.sql`, id 9000번대)을 넣는다. 테스트·운영에는 없음.
+
 ### 운영 환경변수
 
 | 이름 | 설명 |
@@ -52,6 +65,7 @@ curl localhost:8080/actuator/health
 | `KAKAO_CLIENT_ID` / `KAKAO_CLIENT_SECRET` | 카카오 REST API 키 / Client Secret(사용 시) |
 | `KAKAO_REDIRECT_URIS` | 허용 redirect URI (콤마 구분) |
 | `CORS_ALLOWED_ORIGINS` | 프론트 도메인 (콤마 구분) |
+| `IMAGE_BASE_URL` | 상품 이미지 도메인 (CloudFront) |
 
 ## 테스트
 
@@ -72,6 +86,9 @@ src/main/java/com/bestpay
 │   ├── kakao/KakaoOAuthClient     # 카카오 API 호출
 │   └── service/TokenService       # 리프레시 토큰 rotation
 ├── user/                          # 회원, GET /me
+├── product/                       # 카테고리·상품·옵션·재고 조회
+│   └── repository/ProductSpecs    # 목록 조건·FULLTEXT 검색
+├── store/                         # 매장 설정
 └── global
     ├── common/BaseTimeEntity      # created_at, updated_at 자동 기록
     ├── config/                    # JPA Auditing, Clock, SecurityConfig
@@ -83,6 +100,7 @@ src/main/resources
 └── db/migration/
     ├── V1__init.sql               # 초기 스키마 + 샘플 매장 데이터
     └── V2__refresh_tokens.sql
+└── db/seed-local/                 # 로컬 전용 샘플 데이터
 ```
 
 ## 규칙

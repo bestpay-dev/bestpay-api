@@ -18,7 +18,7 @@ import com.bestpay.global.error.BusinessException;
 import com.bestpay.global.error.ErrorCode;
 import com.bestpay.global.security.JwtProperties;
 import com.bestpay.global.security.JwtProvider;
-import com.bestpay.support.TestcontainersConfiguration;
+import com.bestpay.support.IntegrationTest;
 import com.bestpay.user.domain.UserRole;
 import com.jayway.jsonpath.JsonPath;
 import java.time.Clock;
@@ -28,17 +28,12 @@ import java.time.ZoneId;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@IntegrationTest
 class AuthIntegrationTest {
 
     static final String REDIRECT_URI = "http://localhost:3000/auth/kakao/callback";

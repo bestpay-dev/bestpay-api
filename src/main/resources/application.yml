@@ -37,3 +37,7 @@ bestpay:
     allowed-redirect-uris: ${KAKAO_REDIRECT_URIS:}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  store:
+    id: 1                                  # 샘플 매장 (V1__init.sql)
+  image:
+    base-url: ${IMAGE_BASE_URL:}           # 운영: CloudFront 도메인
