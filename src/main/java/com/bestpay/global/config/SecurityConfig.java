@@ -49,6 +49,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/error", "/actuator/health/**").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
+                        // Swagger UI와 로컬 전용 개발 로그인. springdoc·DevAuthController는 local 프로필에서만 존재하므로 다른 환경에서는 404
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/api/v1/dev/**").permitAll()
                         .requestMatchers("/webhooks/**").permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                         .requestMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")

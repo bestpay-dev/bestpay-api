@@ -41,7 +41,7 @@ curl localhost:8080/actuator/health
 - 이미 폐기된 리프레시 토큰이 다시 오면 탈취로 보고 그 회원의 토큰을 **모두** 폐기한다.
 - `redirectUri`는 `bestpay.kakao.allowed-redirect-uris`에 있는 값만 허용 (카카오 콘솔 등록값과 동일해야 함).
 - 컨트롤러에서 로그인 사용자: `@AuthenticationPrincipal AuthUser authUser` → `authUser.userId()`
-- 로그인 없이 허용: `/api/v1/auth/**`, GET `/api/v1/{categories,products,pickup-slots,store}/**`, `/webhooks/**`, `/actuator/health`
+- 로그인 없이 허용: `/api/v1/auth/**`, Swagger(`/swagger-ui/**`, `/v3/api-docs/**`, local에서만 존재), GET `/api/v1/{categories,products,pickup-slots,store}/**`, `/webhooks/**`, `/actuator/health`
 - `/api/v1/admin/**` 는 ADMIN, SUPER_ADMIN 만
 
 ## 상품 조회 (로그인 불필요)
@@ -66,6 +66,21 @@ curl localhost:8080/actuator/health
 | `KAKAO_REDIRECT_URIS` | 허용 redirect URI (콤마 구분) |
 | `CORS_ALLOWED_ORIGINS` | 프론트 도메인 (콤마 구분) |
 | `IMAGE_BASE_URL` | 상품 이미지 도메인 (CloudFront) |
+
+## Swagger UI (API 시험)
+
+로컬 실행 후 http://localhost:8080/swagger-ui.html (OpenAPI JSON: `/v3/api-docs`).
+
+로그인이 필요한 API 시험 순서:
+
+1. **개발용 로그인** `POST /api/v1/dev/login` → Try it out → `{"role": "CUSTOMER"}` (사장님 권한은 `ADMIN`)
+2. 응답의 `data.accessToken` 값을 복사
+3. 화면 우측 상단 **Authorize** → 값을 붙여넣고 Authorize (Bearer 접두어는 자동으로 붙음, 새로고침해도 유지)
+4. 이제 `GET /api/v1/me` 같은 인증 API를 호출할 수 있다
+
+- Swagger UI와 개발용 로그인은 **`local` 프로필에서만** 존재한다. 운영 등 다른 프로필에서는 404 (테스트로 보장).
+- 토큰 만료(30분) 시 `TOKEN_EXPIRED`가 나오면 1~3을 다시 하거나 `POST /api/v1/auth/refresh`를 쓴다.
+- 새 컨트롤러를 만들면 `@Tag`(그룹)와 메서드마다 `@Operation(summary = "...")`를 붙인다. 로그인 없이 쓰는 API는 클래스에 `@SecurityRequirements`를 붙인다.
 
 ## 테스트
 

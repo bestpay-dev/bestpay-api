@@ -12,6 +12,17 @@ spring:
     # 로컬에서만 샘플 상품 데이터(db/seed-local)를 함께 넣는다
     locations: classpath:db/migration,classpath:db/seed-local
 
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    persist-authorization: true     # 새로고침해도 Authorize 토큰 유지
+    display-request-duration: true
+    tags-sorter: alpha
+    doc-expansion: none
+
 logging:
   level:
     org.hibernate.SQL: debug

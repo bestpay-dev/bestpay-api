@@ -51,6 +51,10 @@ public class User extends BaseTimeEntity {
         return new User(name, UserRole.CUSTOMER);
     }
 
+    public static User create(String name, UserRole role) {
+        return new User(name, role);
+    }
+
     public boolean isActive() {
         return status == UserStatus.ACTIVE;
     }

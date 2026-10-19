@@ -26,6 +26,13 @@ management:
       exposure:
         include: health,info
 
+# Swagger UI / OpenAPI 문서: 기본은 꺼짐. 로컬 프로필(application-local.yml)에서만 켠다.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 bestpay:
   jwt:
     secret: ${JWT_SECRET}
