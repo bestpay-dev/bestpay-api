@@ -149,6 +149,18 @@ curl localhost:8080/actuator/health
 - 거절 코드: `ORDERING_PAUSED`, `OPTION_NOT_FOUND`, `OUT_OF_STOCK`, `PICKUP_SLOT_UNAVAILABLE`, `PICKUP_SLOT_FULL`
 - 상태 전이 규칙은 `OrderStatus`에 있고, 바뀔 때마다 `order_status_history`에 남는다.
 
+## 결제 API (로그인 필요)
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| POST | `/api/v1/payments/confirm` | 결제 승인. `{"paymentKey": "...", "orderId": "BP20261017-0001", "amount": 3200}` |
+
+- 토스페이먼츠 시크릿 키를 `TOSS_SECRET_KEY` 환경변수로 넣는다. 키가 없으면 승인은 `PAYMENT_FAILED`다.
+- 금액, 주문 상태, 일시중지, 픽업 시간, 재고를 확인한 뒤 마지막에 토스에 승인을 요청한다. 승인에 실패하면 재고와 주문 상태가 그대로다.
+- 승인되면 주문은 `PAID`가 되고, 재고를 빼고, 주문한 옵션을 장바구니에서 지운다.
+- 같은 요청을 다시 보내면 한 번만 처리한다. 응답을 못 받았거나 이미 처리된 결제라고 하면 토스에 조회해 확인한다.
+- 거절 코드: `ORDER_NOT_FOUND`, `INVALID_ORDER_STATUS`, `PAYMENT_AMOUNT_MISMATCH`, `ORDERING_PAUSED`, `PICKUP_SLOT_UNAVAILABLE`, `OUT_OF_STOCK`, `PAYMENT_REJECTED`(토스 거절 사유가 message), `PAYMENT_FAILED`
+
 ## 테스트
 
 ```bash
@@ -173,6 +185,7 @@ src/main/java/com/bestpay
 │   └── repository/ProductSpecs    # 목록 조건·FULLTEXT 검색
 ├── cart/                          # 장바구니
 ├── order/                         # 주문 생성·조회, 상태 전이
+├── payment/                       # 토스페이먼츠 결제 승인
 ├── store/                         # 매장 정보·운영 설정
 └── global
     ├── common/BaseTimeEntity      # created_at, updated_at 자동 기록
