@@ -120,6 +120,11 @@ public class Product extends BaseTimeEntity {
         return status == ProductStatus.ON_SALE;
     }
 
+    /** 고객이 살 수 있는 상품: 판매 중이고 카테고리가 노출 중 */
+    public boolean isSellable() {
+        return isOnSale() && category.isDisplayed();
+    }
+
     public void changeStatus(ProductStatus status) {
         this.status = status;
     }

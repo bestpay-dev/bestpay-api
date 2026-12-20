@@ -16,4 +16,7 @@ public interface ProductOptionRepository extends JpaRepository<ProductOption, Lo
 
     @EntityGraph(attributePaths = "product")
     Optional<ProductOption> findWithProductById(Long id);
+
+    @EntityGraph(attributePaths = {"product", "product.category"})
+    List<ProductOption> findAllWithProductByIdIn(Collection<Long> ids);
 }
