@@ -57,6 +57,7 @@ public enum ErrorCode {
 
     // 결제
     PAYMENT_AMOUNT_MISMATCH(HttpStatus.BAD_REQUEST, "결제 금액이 주문 금액과 다릅니다."),
+    PAYMENT_REJECTED(HttpStatus.BAD_REQUEST, "결제가 승인되지 않았습니다."),
     PAYMENT_FAILED(HttpStatus.BAD_GATEWAY, "결제 처리에 실패했습니다.");
 
     private final HttpStatus status;
