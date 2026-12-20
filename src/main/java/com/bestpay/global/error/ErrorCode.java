@@ -51,6 +51,7 @@ public enum ErrorCode {
     ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."),
     INVALID_ORDER_STATUS(HttpStatus.CONFLICT, "현재 주문 상태에서는 처리할 수 없습니다."),
     ORDER_ALREADY_ACCEPTED(HttpStatus.CONFLICT, "이미 수락된 주문입니다."),
+    PICKUP_SLOT_UNAVAILABLE(HttpStatus.CONFLICT, "선택할 수 없는 픽업 시간입니다. 다시 골라 주세요."),
     PICKUP_SLOT_FULL(HttpStatus.CONFLICT, "선택한 픽업 시간이 마감되었습니다."),
     ORDERING_PAUSED(HttpStatus.SERVICE_UNAVAILABLE, "지금은 주문을 받지 않고 있습니다."),
 

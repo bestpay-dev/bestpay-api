@@ -127,6 +127,14 @@ curl localhost:8080/actuator/health
 - `open`은 영업시간 기준이고, 주문 일시중지는 `orderingPaused`로 따로 내려줍니다.
 - 실제 매장 주소·좌표는 저장소에 두지 않고 관리자 API로 입력합니다. 로컬 시드에는 샘플 값이 들어갑니다.
 
+## 픽업 시간 API
+
+`GET /api/v1/pickup-slots?date=YYYY-MM-DD` (로그인 불필요, 생략하면 오늘, 오늘부터 7일까지)
+
+- 슬롯은 영업시간·휴무일·간격 설정으로 만듭니다. 매일 00:05, 서버 시작, 설정 저장 때 실행합니다.
+- 지난 시간은 빼고, 마감된 시간은 `available: false`로 내려줍니다.
+- 예약은 `reserved_count`가 정원보다 작을 때만 늘리는 UPDATE 한 번으로 처리해 동시에 주문해도 정원을 넘지 않습니다.
+
 ## 테스트
 
 ```bash
@@ -146,6 +154,7 @@ src/main/java/com/bestpay
 │   ├── kakao/KakaoOAuthClient     # 카카오 API 호출
 │   └── service/TokenService       # 리프레시 토큰 rotation
 ├── user/                          # 회원, GET /me
+├── pickup/                        # 픽업 슬롯 생성·예약
 ├── product/                       # 카테고리·상품·옵션·재고 조회
 │   └── repository/ProductSpecs    # 목록 조건·FULLTEXT 검색
 ├── cart/                          # 장바구니

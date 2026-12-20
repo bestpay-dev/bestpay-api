@@ -3,6 +3,7 @@ package com.bestpay.store.service;
 import com.bestpay.global.error.BusinessException;
 import com.bestpay.global.error.ErrorCode;
 import com.bestpay.store.StoreProperties;
+import com.bestpay.store.StoreSettingsChangedEvent;
 import com.bestpay.store.domain.Store;
 import com.bestpay.store.domain.StoreSettings;
 import com.bestpay.store.dto.AdminStoreSettingsRequest;
@@ -14,6 +15,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +29,7 @@ public class StoreService {
     private final StoreSettingsRepository storeSettingsRepository;
     private final StoreProperties storeProperties;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public StoreResponse getStore() {
         Store store = findStore();
@@ -53,6 +56,7 @@ public class StoreService {
                 request.latitude(), request.longitude(), request.locationNote());
         settings.update(request.businessHours(), request.holidays(), request.slotIntervalMin(),
                 request.slotMaxOrders(), request.autoRejectMin(), request.orderingPaused());
+        events.publishEvent(new StoreSettingsChangedEvent());
         return AdminStoreSettingsResponse.of(store, settings);
     }
 
