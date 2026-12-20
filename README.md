@@ -116,6 +116,17 @@ curl localhost:8080/actuator/health
 - 재고 수량은 고객에게 알리지 않으므로 담은 수량과 비교하지 않고, 품절만 막습니다. 최종 확인은 매장의 주문 수락 단계에서 합니다.
 - 한 옵션은 99개까지 담을 수 있습니다.
 
+## 매장 API
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| GET | `/api/v1/store` | 매장 정보·위치·영업 상태 (로그인 불필요) |
+| GET / PUT | `/api/v1/admin/settings` | 매장 정보, 영업시간, 휴무일, 픽업 규칙, 주문 일시중지 (관리자) |
+
+- PUT은 전체 교체입니다. `businessHours`에서 빠졌거나 `null`인 요일은 휴무입니다.
+- `open`은 영업시간 기준이고, 주문 일시중지는 `orderingPaused`로 따로 내려줍니다.
+- 실제 매장 주소·좌표는 저장소에 두지 않고 관리자 API로 입력합니다. 로컬 시드에는 샘플 값이 들어갑니다.
+
 ## 테스트
 
 ```bash
@@ -138,7 +149,7 @@ src/main/java/com/bestpay
 ├── product/                       # 카테고리·상품·옵션·재고 조회
 │   └── repository/ProductSpecs    # 목록 조건·FULLTEXT 검색
 ├── cart/                          # 장바구니
-├── store/                         # 매장 설정
+├── store/                         # 매장 정보·운영 설정
 └── global
     ├── common/BaseTimeEntity      # created_at, updated_at 자동 기록
     ├── config/                    # JPA Auditing, Clock, SecurityConfig
@@ -149,7 +160,8 @@ src/main/resources
 ├── application.yml / -local.yml / -prod.yml
 └── db/migration/
     ├── V1__init.sql               # 초기 스키마 + 샘플 매장 데이터
-    └── V2__refresh_tokens.sql
+    ├── V2__refresh_tokens.sql
+    └── V3__store_location.sql
 └── db/seed-local/                 # 로컬 전용 샘플 데이터
 ```
 
