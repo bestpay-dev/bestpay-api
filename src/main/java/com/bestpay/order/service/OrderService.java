@@ -55,6 +55,7 @@ public class OrderService {
     public OrderResponse create(Long userId, OrderCreateRequest request) {
         requireOrderingOpen();
         Map<Long, ProductOption> options = findOrderableOptions(request.items());
+        requirePayableTotal(request.items(), options);
         // 자리를 잡은 뒤 실패하면 트랜잭션과 함께 되돌아간다.
         pickupSlotService.reserve(request.pickupSlotId());
 
@@ -118,6 +119,16 @@ public class OrderService {
             }
         }
         return options;
+    }
+
+    /** 0원은 결제할 수 없고, 합계는 INT 컬럼에 들어가야 한다. */
+    private void requirePayableTotal(List<OrderCreateRequest.Item> items, Map<Long, ProductOption> options) {
+        long total = items.stream()
+                .mapToLong(i -> (long) options.get(i.optionId()).price() * i.quantity())
+                .sum();
+        if (total <= 0 || total > Integer.MAX_VALUE) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, "결제할 수 없는 주문 금액입니다.");
+        }
     }
 
     /** 예: BP20261017-0001 */

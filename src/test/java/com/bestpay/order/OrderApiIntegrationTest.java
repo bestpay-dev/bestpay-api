@@ -215,6 +215,21 @@ class OrderApiIntegrationTest {
     }
 
     @Test
+    void 합계가_0원이거나_너무_크면_주문하지_않는다() throws Exception {
+        jdbc.update("UPDATE products SET base_price = 0 WHERE id = ?", productId);
+        order(slot, item(black, 1), null)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_INPUT"));
+
+        jdbc.update("UPDATE products SET base_price = 20000000 WHERE id = ?", productId);
+        order(slot, item(black, 99) + "," + item(red, 99), null)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_INPUT"));
+
+        assertNothingOrdered();
+    }
+
+    @Test
     void 내_주문_목록은_최신순으로_나눠_내려준다() throws Exception {
         String first = orderNo(order(slot, item(black, 1), null));
         String second = orderNo(order(nextSlot, item(red, 3), null));
