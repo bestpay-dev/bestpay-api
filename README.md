@@ -135,6 +135,20 @@ curl localhost:8080/actuator/health
 - 지난 시간은 빼고, 마감된 시간은 `available: false`로 내려줍니다.
 - 예약은 `reserved_count`가 정원보다 작을 때만 늘리는 UPDATE 한 번으로 처리해 동시에 주문해도 정원을 넘지 않습니다.
 
+## 주문 API (로그인 필요)
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| POST | `/api/v1/orders` | 주문서 생성. `{"pickupSlotId": 1, "items": [{"optionId": 10, "quantity": 2}], "requestMemo": "..."}` |
+| GET | `/api/v1/orders?page=&size=` | 내 주문 목록 (최신순) |
+| GET | `/api/v1/orders/{orderNo}` | 내 주문 상세 |
+
+- 생성한 주문은 결제 대기(`PENDING_PAYMENT`)다. 금액은 서버가 계산하고, 상품명·가격은 주문 당시 값을 저장한다.
+- 주문번호는 `BP20261017-0001` 형식(날짜별 일련번호), 픽업 코드는 4자리 숫자다.
+- 생성할 때 픽업 자리를 잡는다. 재고는 결제 승인 때 뺀다.
+- 거절 코드: `ORDERING_PAUSED`, `OPTION_NOT_FOUND`, `OUT_OF_STOCK`, `PICKUP_SLOT_UNAVAILABLE`, `PICKUP_SLOT_FULL`
+- 상태 전이 규칙은 `OrderStatus`에 있고, 바뀔 때마다 `order_status_history`에 남는다.
+
 ## 테스트
 
 ```bash
@@ -158,6 +172,7 @@ src/main/java/com/bestpay
 ├── product/                       # 카테고리·상품·옵션·재고 조회
 │   └── repository/ProductSpecs    # 목록 조건·FULLTEXT 검색
 ├── cart/                          # 장바구니
+├── order/                         # 주문 생성·조회, 상태 전이
 ├── store/                         # 매장 정보·운영 설정
 └── global
     ├── common/BaseTimeEntity      # created_at, updated_at 자동 기록
@@ -170,7 +185,8 @@ src/main/resources
 └── db/migration/
     ├── V1__init.sql               # 초기 스키마 + 샘플 매장 데이터
     ├── V2__refresh_tokens.sql
-    └── V3__store_location.sql
+    ├── V3__store_location.sql
+    └── V4__order_sequences.sql    # 주문번호 일련번호
 └── db/seed-local/                 # 로컬 전용 샘플 데이터
 ```
 

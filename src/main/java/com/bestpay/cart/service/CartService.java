@@ -62,7 +62,7 @@ public class CartService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
         ProductOption option = productOptionRepository.findWithProductById(optionId)
-                .filter(o -> o.getProduct().getStoreId().equals(storeProperties.id()) && isOnSale(o.getProduct()))
+                .filter(o -> o.getProduct().getStoreId().equals(storeProperties.id()) && o.getProduct().isSellable())
                 .orElseThrow(() -> new BusinessException(ErrorCode.OPTION_NOT_FOUND));
         requireInStock(option);
 
@@ -84,7 +84,7 @@ public class CartService {
     public CartResponse changeQuantity(Long userId, Long itemId, int quantity) {
         CartItem item = findOwnItem(userId, itemId);
         if (quantity > item.getQuantity()) {
-            if (!isOnSale(item.getOption().getProduct())) {
+            if (!item.getOption().getProduct().isSellable()) {
                 throw new BusinessException(ErrorCode.OPTION_NOT_FOUND);
             }
             requireInStock(item.getOption());
@@ -117,12 +117,8 @@ public class CartService {
         return inventory != null && inventory.stockStatus() != StockStatus.SOLD_OUT;
     }
 
-    private boolean isOnSale(Product product) {
-        return product.isOnSale() && product.getCategory().isDisplayed();
-    }
-
     private CartItemStatus status(ProductOption option, Inventory inventory) {
-        if (!isOnSale(option.getProduct())) {
+        if (!option.getProduct().isSellable()) {
             return CartItemStatus.NOT_ON_SALE;
         }
         return isInStock(inventory) ? CartItemStatus.AVAILABLE : CartItemStatus.SOLD_OUT;
