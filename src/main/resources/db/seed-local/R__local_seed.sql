@@ -80,3 +80,9 @@ INSERT IGNORE INTO inventories (option_id, quantity, low_stock_threshold, is_sol
     (9219, 4, 3, FALSE, 0, NOW(6), NOW(6)),
     (9220, 7, 3, FALSE, 0, NOW(6), NOW(6)),
     (9221, 0, 3, FALSE, 0, NOW(6), NOW(6));
+
+-- 매장 위치: 지도 확인용 샘플 값(서울시청). 관리자 API로 바꾼 값은 덮어쓰지 않는다.
+UPDATE stores
+   SET phone = '02-000-0000', address = '서울특별시 중구 세종대로 110', location_note = '샘플 위치입니다',
+       latitude = 37.5665000, longitude = 126.9780000
+ WHERE id = 1 AND address IS NULL;
