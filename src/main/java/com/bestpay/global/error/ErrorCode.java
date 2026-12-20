@@ -43,6 +43,10 @@ public enum ErrorCode {
     CONCURRENT_MODIFICATION(HttpStatus.CONFLICT, "다른 곳에서 먼저 수정되었습니다. 새로고침한 뒤 다시 시도해 주세요."),
     OUT_OF_STOCK(HttpStatus.CONFLICT, "재고가 부족합니다."),
 
+    // 장바구니
+    CART_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "장바구니에 없는 상품입니다."),
+    CART_QUANTITY_EXCEEDED(HttpStatus.BAD_REQUEST, "한 상품은 99개까지 담을 수 있습니다."),
+
     // 주문 / 픽업
     ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."),
     INVALID_ORDER_STATUS(HttpStatus.CONFLICT, "현재 주문 상태에서는 처리할 수 없습니다."),

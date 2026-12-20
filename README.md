@@ -100,6 +100,22 @@ curl localhost:8080/actuator/health
 - 이미지는 S3 키 목록(`imageKeys`)으로 연결한다 (업로드는 #8). 수정 때 생략하면 유지, `[]`이면 모두 삭제.
 - 409 코드: `DUPLICATE_CATEGORY`, `CATEGORY_NOT_EMPTY`, `DUPLICATE_BARCODE`, `PRODUCT_IN_USE`, `OPTION_IN_USE`, `CONCURRENT_MODIFICATION`
 
+## 장바구니 API
+
+로그인이 필요합니다. 모든 응답은 변경 후의 장바구니 전체입니다.
+
+| 메서드 | 경로 | 설명 |
+|---|---|---|
+| GET | `/api/v1/cart` | 장바구니 조회 |
+| POST | `/api/v1/cart/items` | 담기 `{ "optionId", "quantity" }`, 같은 옵션은 수량 합산 |
+| PATCH | `/api/v1/cart/items/{id}` | 수량 변경 `{ "quantity" }` |
+| DELETE | `/api/v1/cart/items/{id}` | 삭제 |
+
+- 가격은 저장하지 않고 조회 시점의 상품 가격을 씁니다.
+- 항목의 `status`는 `AVAILABLE` / `SOLD_OUT` / `NOT_ON_SALE`이며, 합계에는 `AVAILABLE`만 들어갑니다.
+- 재고 수량은 고객에게 알리지 않으므로 담은 수량과 비교하지 않고, 품절만 막습니다. 최종 확인은 매장의 주문 수락 단계에서 합니다.
+- 한 옵션은 99개까지 담을 수 있습니다.
+
 ## 테스트
 
 ```bash
@@ -121,6 +137,7 @@ src/main/java/com/bestpay
 ├── user/                          # 회원, GET /me
 ├── product/                       # 카테고리·상품·옵션·재고 조회
 │   └── repository/ProductSpecs    # 목록 조건·FULLTEXT 검색
+├── cart/                          # 장바구니
 ├── store/                         # 매장 설정
 └── global
     ├── common/BaseTimeEntity      # created_at, updated_at 자동 기록
